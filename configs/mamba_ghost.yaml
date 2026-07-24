@@ -1,0 +1,38 @@
+# yolov10n_mamba_ghost_fixed.yaml
+# YOLOv10n + MAMBA (c2 fixed) + GhostConv
+
+task: detect
+nc: 2
+depth_multiple: 0.33
+width_multiple: 0.25
+
+backbone:
+  - [-1, 1, Conv,      [64, 3, 2]]            # 0
+  - [-1, 1, GhostConv,      [128, 3, 2]]           # 1
+  - [-1, 3, C2f,       [128, True]]           # 2
+  - [-1, 1, GhostConv,      [256, 3, 2]]           # 3
+  - [-1, 6, C2f,       [256, True]]           # 4 (P3)
+  - [-1, 1, GhostConv,      [512, 3, 2]]           # 5 (P4)
+  - [-1, 6, C2f,       [512, True]]           # 6 (P4 src)
+  - [-1, 1, GhostConv,      [1024, 3, 2]]          # 7 (P5)
+  - [-1, 3, C2f,       [1024, True]]          # 8
+  - [-1, 1, SPPF,      [1024, 5]]             # 9
+  - [-1, 1, nn.Identity, []]                  # 10
+  
+head:
+  - [10, 2, MAMBA, [256]]    # P5: 1024 * 0.25 = 256
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 6], 1, Concat, [1]]
+  - [-1, 3, C2f, [512, True]]
+  - [-1, 2, MAMBA, [128]]    # P4: 512 * 0.25 = 128
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 4], 1, Concat, [1]]
+  - [-1, 3, C2f, [256, True]]
+  - [-1, 2, MAMBA, [64]]     # P3: 256 * 0.25 = 64
+  - [-1, 1, GhostConv, [512, 3, 2]]
+  - [[-1, 15], 1, Concat, [1]]
+  - [-1, 3, C2f, [512, True]]
+  - [-1, 1, GhostConv, [1024, 3, 2]]
+  - [[-1, 11], 1, Concat, [1]]
+  - [-1, 3, C2f, [1024, True]]
+  - [[18, 22, 25], 1, Detect, [nc]]

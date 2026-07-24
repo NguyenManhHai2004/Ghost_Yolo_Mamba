@@ -1,0 +1,18 @@
+# Dataset paths (relative to this YAML file's directory)
+# After downloading from Roboflow, extract here:
+#   data/train/images/  +  data/train/labels/
+#   data/valid/images/  +  data/valid/labels/
+#   data/test/images/   +  data/test/labels/
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 2
+names: ['bad_eggs', 'good_eggs']
+
+roboflow:
+  workspace: tungtung
+  project: eggs-dvg7b
+  version: 4
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/tungtung/eggs-dvg7b/dataset/4
